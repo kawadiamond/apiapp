@@ -1,0 +1,117 @@
+<!DOCTYPE HTML>
+<html>
+  <head>
+    <script src="https://www.webglearth.com/v2/api.js"></script>
+    <script>
+      let earth;
+      function initialize() {
+        earth = new WE.map('earth_div');
+        WE.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+          attribution: '© OpenStreetMap contributors'
+        }).addTo(earth);
+        capture();   //lat,lngクリック時取得関数
+        
+        };
+
+      function capture(){
+        earth.on("click",function(data){
+            let lat = null;
+            let lng = null;
+            // data と data.latlng が存在する場合のみ代入する
+            if (data && data.latlng) {
+                if (typeof data.latlng.lat === "number") {
+                lat = data.latlng.lat;
+                }
+                if (typeof data.latlng.lng === "number") {
+                lng = data.latlng.lng;
+                }
+            }
+            console.log(lat,lng);
+            if (lat !== null && lng !== null) { getWeather(lat, lng); }
+        });
+      };
+
+          </script>
+          <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+          <script>
+
+///////////////////////////////////////
+function getWeather(lat, lng){
+        const key   = "your key";  //***自分のKEYを！！！！！！！！！！！！！！！***
+        const icon  = "https://openweathermap.org/img/wn/"; //ICONにアクセスするURL
+
+        //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+        //OpenWeatherAPI（天気情報を取得）5DAY/3hour
+        //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+        const url = 'https://api.openweathermap.org/data/2.5/forecast?lat='+lat+'&lon='+lng+'&appid='+key+'&lang=ja';
+        $.ajax({
+            url:url,
+            type:"get",
+            dataType:"json"
+        }).done(function(data){
+            console.log(data);
+            // ▼ 都市名を取り出して見出し（<h2>）として最初に入れる（海の上など名前がない場合は「地点名不明」にする）
+            const cityName = data.city.name ? data.city.name : "地点名不明";
+            let html = `<h2>${cityName} の天気予報</h2>`;
+            for(let i = 0; i<data.list.length ;i++){
+                html +=`
+                    <div>
+                        <div>時刻：${data.list[i].dt_txt}</div>
+                        <div>風速：${data.list[i].wind.speed}</div>
+                        <div>天気：${data.list[i].weather[0].description}</div>
+                        <div>降水確率：${data.list[i].pop*100}</div>
+                        <div><img src="${icon+data.list[i].weather[0].icon}@2x.png"></div>
+                    </div>
+                 `;
+
+            }
+            $("#view").html(html);
+        });
+
+};
+
+
+
+////////////////////////////////////
+
+
+
+
+
+
+    </script>
+    <style>
+     html, body {
+  padding: 0;
+  margin: 0;
+}
+#earth_wrapper {
+  position: relative;
+  width: 100%;
+  height: 500px; /* 地球儀の高さ */
+}
+#earth_div {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  position: absolute !important; /* WebGL Earth本来の設定に戻す */
+}
+#view {
+  padding: 10px;
+  border: 4px solid #6f28bb;
+  background-color: aliceblue;
+  height: 300px; /* 天気予報エリアの高さ */
+  overflow: auto;
+}
+    </style>
+    <title>WebGL Earth API: Hello World example</title>
+    <meta name="description" content="This is a basic tutorial for showing a map on a 3D globe. It could be used on web and Android & iOS mobile devices.">
+  </head>
+<body onload="initialize()">
+      <div id="earth_wrapper">
+        <div id="earth_div"></div>
+      </div>
+      <div id="view"></div>
+  </body>
+</html>
